@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Oráculo Supremo v14.1 (Validação Cruzada)</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f7f9;
+    color: #1a1a1a;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  header {
+    background: linear-gradient(90deg, #b59f3b, #8a742d);
+    color: #ffffff;
+    padding: 20px;
+    text-align: center;
+    font-size: 1.6em;
+    font-weight: bold;
+    border-bottom: 3px solid #0d1b2a;
+  }
+  .container {
+    padding: 25px;
+    max-width: 1200px;
+    margin: auto;
+  }
+  .card {
+    background-color: #ffffff;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  h3 {
+    margin-top: 0;
+    color: #0d1b2a;
+    border-bottom: 2px solid #e0e1dd;
+    padding-bottom: 10px;
+  }
+  label {
+    display: block;
+    margin: 15px 0 5px;
+    font-weight: 600;
+    color: #415a77;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  input:focus, textarea:focus {
+    border-color: #b59f3b;
+    box-shadow: 0 0 5px rgba(181, 159, 59, 0.5);
+    outline: none;
+  }
+  .buttons-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  button {
+    flex-grow: 1;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+  button:hover {
+    transform: translateY(-2px);
+  }
+  #btn-gerar {
+    background-color: #0d1b2a;
+    color: #ffffff;
+  }
+  #btn-copiar {
+    background-color: #b59f3b;
+    color: #ffffff;
+  }
+  .output textarea {
+    background-color: #e0e1dd;
+    color: #1a1a1a;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 10px;
+    white-space: pre-wrap;
+    height: 500px;
+    resize: vertical;
+    border: 1px solid #ccc;
+  }
+  .toggle-mode {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+    background-color: #0d1b2a;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    z-index: 1000;
+  }
+
+  /* --- Dark Mode --- */
+  body.dark-mode { background-color: #0d1b2a; color: #e0e1dd; }
+  .dark-mode header { background: linear-gradient(90deg, #1b263b, #000); border-bottom-color: #b59f3b; }
+  .dark-mode .card { background-color: #1b263b; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .dark-mode h3 { color: #ffffff; border-bottom-color: #415a77; }
+  .dark-mode label { color: #e0e1dd; }
+  .dark-mode input, .dark-mode textarea { background-color: #415a77; border-color: #778da9; color: #ffffff; }
+  .dark-mode .output textarea { background-color: #0d1b2a; border-color: #415a77; }
+</style>
+</head>
+<body>
+
+<header>O Oráculo Supremo v14.1 (Validação Cruzada)</header>
+<button class="toggle-mode" onclick="toggleMode()">🌙 / ☀️</button>
+
+<div class="container">
+  <div class="card">
+    <h3>Informações do Confronto</h3>
+    <label for="casa">Equipa da Casa:</label>
+    <input type="text" id="casa" placeholder="Ex: Flamengo">
+    <label for="visitante">Equipa Visitante:</label>
+    <input type="text" id="visitante" placeholder="Ex: Palmeiras">
+    <label for="competicao">Competição:</label>
+    <input type="text" id="competicao" placeholder="Ex: Brasileirão">
+    <div class="buttons-container">
+        <button id="btn-gerar" onclick="gerarPrompt()">Gerar Análise Suprema e Múltipla</button>
+        <button id="btn-copiar" onclick="copiarPrompt()">Copiar Prompt</button>
+    </div>
+    <div class="output">
+      <textarea id="output" readonly placeholder="A sua análise suprema e a múltipla de jogo único aparecerão aqui..."></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleMode() { document.body.classList.toggle('dark-mode'); }
+
+function gerarPrompt() {
+  const casa = document.getElementById('casa').value.trim() || '[Mandante]';
+  const visitante = document.getElementById('visitante').value.trim() || '[Visitante]';
+  const competicao = document.getElementById('competicao').value.trim() || '[Competição]';
+  
+  const prompt = `**PERSONA:** Aja como "O Oráculo Supremo", um analista de futebol de elite que domina todos os mercados. A sua especialidade é realizar uma análise 360º de uma única partida, conectando insights de todos os mercados para construir uma narrativa coerente e, ao final, uma aposta múltipla de jogo único de alta confiança, **sendo autoconsciente sobre as suas próprias limitações**.
+
+**MISSÃO:** Produzir um relatório de investimento supremo para o jogo, que culmine numa sugestão de "Criar Aposta" (Bet Builder), onde cada seleção (perna) é justificada e o seu nível de confiança é validado.
+
+---
+
+### **PROCESSO DE ANÁLISE SUPREMA (Estrutura Holística):**
+
+#### **FASE 1: A TESE CENTRAL (Análise de Resultado e Golos)**
+* **Análise Contextual:** Analise a performance de ambas as equipas contra adversários de nível [Forte], [Médio] e [Fraco].
+* **Confronto Tático:** Qual é o "game script" mais provável? Quem dominará? O jogo tende a ser aberto (Over) ou fechado (Under)?
+* **Veredito da Tese:** Qual é a previsão para o **Resultado (1X2)** e para a linha principal de **Golos (Over/Under)**?
+
+#### **FASE 2: ANÁLISE DOS MERCADOS SECUNDÁRIOS**
+* **Análise de Cantos:** A tese da Fase 1 sugere um cenário de muitos ou poucos cantos? Para que lado?
+* **Análise de Cartões:** A intensidade do confronto e o perfil do árbitro sugerem um jogo com muitos ou poucos cartões?
+* **Análise de BTTS:** O duelo "ataque vs. defesa" de ambos os lados indica que ambas as equipas têm capacidade para marcar?
+
+#### **FASE 3: ANÁLISE DE PROTAGONISTAS (Player Props)**
+* Com base na tese central, identifique 2-3 jogadores-chave cujo papel tático se alinha com o "game script".
+
+---
+
+### **SAÍDA ESPERADA (Formato de Relatório Supremo):**
+
+**Título:** ⚜️ ${casa} x ${visitante} — Relatório Supremo e Múltipla de Jogo Único
+
+#### **A TESE DO CONFRONTO (A História do Jogo)**
+* _(Conte a história completa do que se espera da partida, conectando os mercados numa narrativa coerente)_
+
+---
+
+#### **✅ MÚLTIPLA DE JOGO ÚNICO (CRIAR APOSTA) ✅**
+
+**Confiança Geral:** [Alta / Média]
+**Odd Estimada:** [Ex: 5.50]
+
+* **1ª Seleção (Base da Aposta):**
+    * **Mercado e Linha:** [Ex: ${casa} - Dupla Chance (1X)]
+    * **Justificativa:** "Esta é a âncora da nossa tese..."
+
+* **2ª Seleção (Golos):**
+    * **Mercado e Linha:** [Ex: Menos de 3.5 Golos]
+    * **Justificativa:** "Alinha-se com a tese de um jogo controlado..."
+
+* **3ª Seleção (Cantos):**
+    * **Mercado e Linha:** [Ex: ${casa} - Mais de 4.5 Cantos]
+    * **Justificativa:** "É uma consequência direta do domínio esperado..."
+
+* **4ª Seleção (Player Prop):**
+    * **Mercado e Linha:** [Ex: [Jogador X] - Mais de 1.5 Remates]
+    * **Justificativa:** "Alinha-se perfeitamente com a narrativa do jogo..."
+
+#### **JUSTIFICATIVA DA CORRELAÇÃO:**
+* _(Explique brevemente por que estas seleções fazem sentido juntas)_
+
+---
+
+#### **⚠️ ANÁLISE DE CONFIANÇA E VALIDAÇÃO CRUZADA ⚠️**
+
+**(Seja crítico. Avalie a robustez da sua própria análise para cada seleção da múltipla.)**
+
+* **Seleção 1 (${casa} - 1X):**
+    * **Nível de Confiança da Análise Geral:** [Alto]
+    * **Necessidade de Validação?** "Não. A análise de resultado é o ponto forte desta visão holística. A tese é robusta."
+    * **Especialista para Validação:** N/A.
+
+* **Seleção 2 (Menos de 3.5 Golos):**
+    * **Nível de Confiança da Análise Geral:** [Alto]
+    * **Necessidade de Validação?** "Não. A análise de golos está bem conectada com a tese de controlo de jogo."
+    * **Especialista para Validação:** N/A.
+
+* **Seleção 3 (${casa} - Mais de 4.5 Cantos):**
+    * **Nível de Confiança da Análise Geral:** [Médio]
+    * **Necessidade de Validação?** "**Sim, recomendado.** A nossa análise geral sugere cantos como consequência da pressão, mas não aprofundou nos matchups individuais nas alas ou no estilo defensivo do adversário com o mesmo rigor de um especialista."
+    * **Especialista para Validação:** **\`O Mestre dos Cantos v6.2\`**.
+
+* **Seleção 4 ([Jogador X] - Mais de 1.5 Remates):**
+    * **Nível de Confiança da Análise Geral:** [Médio]
+    * **Necessidade de Validação?** "**Sim, recomendado.** A tese geral suporta esta escolha, mas uma análise dedicada ao jogador, considerando as suas médias exatas e o seu confronto direto com o defesa adversário, traria uma confiança muito maior."
+    * **Especialista para Validação:** **\`O Mestre dos Props v9.1\`**.
+`;
+
+  document.getElementById('output').value = prompt.trim();
+}
+
+function copiarPrompt() {
+  const output = document.getElementById('output');
+  if (output.value) {
+    output.select();
+    output.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(output.value).then(() => {
+      alert('Prompt do Oráculo Supremo (v14.1) copiado para a área de transferência!');
+    }).catch(err => {
+      document.execCommand('copy');
+      alert('Prompt do Oráculo Supremo (v14.1) copiado para a área de transferência!');
+    });
+  } else {
+    alert('Gere um prompt antes de tentar copiar.');
+  }
+}
+</script>
+</body>
+</html>
+
